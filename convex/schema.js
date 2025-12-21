@@ -2,48 +2,50 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
-  // Users Table
+  // Users table
   users: defineTable({
-    name: v.string(),
-    tokenIdentifier: v.string(), // clerk user ID for auth
+    // Clerk auth
     email: v.string(),
+    tokenIdentifier: v.string(), // Clerk user ID for auth
+    name: v.string(),
     imageUrl: v.optional(v.string()),
 
-    // onboarding
+    // Onboarding
     hasCompletedOnboarding: v.boolean(),
 
+    // Attendee preferences (from onboarding)
     location: v.optional(
       v.object({
         city: v.string(),
-        state: v.optional(v.string()),
+        state: v.optional(v.string()), // Added state field
         country: v.string(),
       })
     ),
+    interests: v.optional(v.array(v.string())), // Min 3 categories
 
-    interest: v.optional(v.array(v.string())), // min 3 categories
+    // Organizer tracking (User Subscription)
+    freeEventsCreated: v.number(), // Track free event limit (1 free)
 
-    // Organizer tracking
-    freeEventsCreated: v.number(), // track free event limit - 1
-
-    // timestamps
+    // Timestamps
     createdAt: v.number(),
     updatedAt: v.number(),
-  }).index("by_token", ["tokenIdentifier"]),
+  }).index("by_token", ["tokenIdentifier"]), // Primary auth lookup
 
+  // Events table
   events: defineTable({
     title: v.string(),
     description: v.string(),
     slug: v.string(),
 
-    // orgnizer
-    orgnaizerId: v.id("users"),
-    orgnaizerName: v.string(),
+    // Organizer
+    organizerId: v.id("users"),
+    organizerName: v.string(),
 
-    // event details
+    // Event details
     category: v.string(),
     tags: v.array(v.string()),
 
-    // date & time
+    // Date & Time
     startDate: v.number(),
     endDate: v.number(),
     timezone: v.string(),
@@ -101,6 +103,4 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_event_user", ["eventId", "userId"])
     .index("by_qr_code", ["qrCode"]),
-
-  registrations: defineTable({}),
 });

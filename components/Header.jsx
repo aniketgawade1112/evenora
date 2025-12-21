@@ -9,17 +9,28 @@ import {
   SignedOut,
   SignInButton,
   SignUpButton,
+  useAuth,
   UserButton,
 } from "@clerk/nextjs";
 import { Button } from "./ui/button";
 import { Authenticated, Unauthenticated } from "convex/react";
 import { BarLoader } from "react-spinners";
 import { useStoreUser } from "@/hooks/useStoreUser";
-import { Building, Plus, Ticket } from "lucide-react";
+import { Badge, Building, Crown, Plus, Ticket } from "lucide-react";
+import OnboardingModal from "./OnboardingModal";
+import SearchLocationBar from "./SearchLocationBar";
+import { useOnboarding } from "@/hooks/useOnboarding";
+import UpgradeModal from "./UpgradeModal";
 
 const Header = () => {
-  const { isLoading } = useStoreUser();
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
+  const { isLoading } = useStoreUser();
+  const { showOnboarding, handleOnboardingComplete, handleOnboardingSkip } =
+    useOnboarding();
+
+  const { has } = useAuth();
+  const hasPro = has?.({ plan: "pro" });
 
   return (
     <>
@@ -36,19 +47,30 @@ const Header = () => {
               priority
             />
             {/* Pro Badge  */}
+            {hasPro && (
+              <Badge className="bg-linear-to-r from-pink-500 to-orange-500 gap-1 text-white ml-3">
+                <Crown className="w-3 h-3" />
+                Pro
+              </Badge>
+            )}
           </Link>
 
           {/* Search and Location - Desktop onlu */}
+          <div className="hidden md:flex flex-1 justify-center">
+            <SearchLocationBar />
+          </div>
 
           {/* Right side actions */}
           <div className="flex items-center">
-            <Button
-              variant={"ghost"}
-              size={"sm"}
-              onClick={() => setShowUpgradeModal(true)}
-            >
-              Pricing
-            </Button>
+            {!hasPro && (
+              <Button
+                variant={"ghost"}
+                size={"sm"}
+                onClick={() => setShowUpgradeModal(true)}
+              >
+                Pricing
+              </Button>
+            )}
 
             <Button variant={"ghost"} size={"sm"} asChild className={"mr-2"}>
               <Link href={"explore"}>Explore</Link>
@@ -87,7 +109,11 @@ const Header = () => {
             </Unauthenticated>
           </div>
         </div>
+
         {/* Mobile search & location - below header  */}
+        <div className="md:hidden border-t px-3 py-3">
+          <SearchLocationBar />
+        </div>
 
         {/* Loader  */}
         {isLoading && (
@@ -98,6 +124,17 @@ const Header = () => {
       </nav>
 
       {/* Modals  */}
+      <OnboardingModal
+        isOpen={showOnboarding}
+        onClose={handleOnboardingSkip}
+        onComplete={handleOnboardingComplete}
+      />
+
+      <UpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        trigger="header"
+      />
     </>
   );
 };
