@@ -37,19 +37,19 @@ const Header = () => {
       <nav className="fixed top-0 left-0 right-0 bg-background/80 backdrop-blur-xl z-20 border-b">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           {/* Logo  */}
-          <Link href={"/"} className="flex items-center">
+          <Link href={"/"} className="flex items-center gap-4">
             <Image
               src={logo}
               alt="eventora logo"
               width={500}
               height={500}
-              className="w-full h-11"
+              className="w-full h-11 scale-200"
               priority
             />
             {/* Pro Badge  */}
             {hasPro && (
-              <Badge className="bg-linear-to-r from-pink-500 to-orange-500 gap-1 text-white ml-3">
-                <Crown className="w-3 h-3" />
+              <Badge className="w-8 bg-linear-to-r from-pink-500 to-orange-500 gap-1 text-white ml-3">
+                <Crown className="w-3.5 h-3.5" />
                 Pro
               </Badge>
             )}
