@@ -46,8 +46,6 @@ export default function QRScannerModal({ isOpen, onClose }) {
       if (!isOpen) return;
 
       try {
-        console.log("Initializing QR scanner...");
-
         // Check camera permissions first
         try {
           await navigator.mediaDevices.getUserMedia({ video: true });
@@ -62,8 +60,6 @@ export default function QRScannerModal({ isOpen, onClose }) {
         const { Html5QrcodeScanner } = await import("html5-qrcode");
 
         if (!mounted) return;
-
-        console.log("Creating scanner instance...");
 
         scanner = new Html5QrcodeScanner(
           "qr-reader",
@@ -97,7 +93,6 @@ export default function QRScannerModal({ isOpen, onClose }) {
         scanner.render(onScanSuccess, onScanError);
         setScannerReady(true);
         setError(null);
-        console.log("Scanner rendered successfully");
       } catch (error) {
         console.error("Failed to initialize scanner:", error);
         setError(`Failed to start camera: ${error.message}`);
@@ -110,7 +105,6 @@ export default function QRScannerModal({ isOpen, onClose }) {
     return () => {
       mounted = false;
       if (scanner) {
-        console.log("Cleaning up scanner...");
         scanner.clear().catch(console.error);
       }
       setScannerReady(false);
